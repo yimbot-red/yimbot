@@ -799,7 +799,16 @@ export function runTui(opts: {
   orderDeps: OrderSourceDeps;
 }): TuiHandle {
   const term = screenTerm(process.env.TERM);
-  const screen = blessed.screen({ smartCSR: true, title: "yimbot", fullUnicode: true, ...(term ? { term } : {}) });
+  // forceUnicode: blessed otherwise guesses from LANG/LC_*, and under launchd
+  // (no locale) it decides the terminal can't do unicode and draws every
+  // non-ASCII glyph (⚑, section markers) as "?". The board always needs unicode.
+  const screen = blessed.screen({
+    smartCSR: true,
+    title: "yimbot",
+    fullUnicode: true,
+    forceUnicode: true,
+    ...(term ? { term } : {}),
+  });
 
   // Positions are re-fit by render() from boardLayout on every repaint.
   const parentsPane = blessed.listtable({
